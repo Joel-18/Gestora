@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Inventario - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header">
+            <h2><i class="fas fa-box me-2"></i>Inventario de Productos</h2>
+            <a href="{{ url_for('inventory_create') }}" class="btn btn-primary btn-primary-custom">
+                <i class="fas fa-plus me-2"></i>
+                Nuevo Producto
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Productos en Inventario</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Stock Actual</th>
+                                <stock min.</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products.items %}
+                            <tr class="%s">
+                                <td>{{ product.id }}</td>
+                                <td>{{ product.name }}</td>
+                                <td>${{ product.price }}</td>
+                                <td>{{ product.quantity }}</td>
+                                <td>{{ product.min_stock }}</td>
+                                <td>
+                                    {% if product.is_low_stock %}
+                                        <span class="badge bg-danger">⚠️ Stock Bajo</span>
+                                    {% else %}
+                                        <span class="badge bg-success">✅ OK</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('inventory_edit', product_id=product.id) }}" class="btn btn-outline-secondary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{{ url_for('inventory_toggle', product_id=product.id) }}" class="btn btn-outline-info">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">No hay productos registrados</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <nav aria-label="Page navigation example">
+            <ul class="pagination justify-content-center">
+                {% if products.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('inventory', page=products.prev_page )}}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% for page in range(1, products.pages + 1) %}
+                    {% if page == products.page %}
+                        <li class="page-item active">
+                            <a class="page-link" href="{{ url_for('inventory', page=page) }}">{{ page }}</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('inventory', page=page) }}">{{ page }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('inventory', page=products.next_page )}}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- Sección de productos con stock bajo -->
+<div class="row mt-4">
+    <div class="col-12">
+        {% if products.items|length > 0 %}
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Productos con Stock Bajo</h5>
+            </div>
+            <div class="card-body">
+                {% set low_stock_products = Product.query.filter(Product.quantity <= Product.min_stock).all() %}
+                {% if low_stock_products %}
+                    <div class="row">
+                        {% for prod in low_stock_products %}
+                        <div class="col-6 col-sm-4 mb-2">
+                            <div class="card text-white bg-danger mb-0" style="min-height: 100px;">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title">{{ prod.name }}</h6>
+                                    <p class="card-text small">Stock: {{ prod.quantity }} / Mín: {{ prod.min_stock }}</p>
+                                    <a href="{{ url_for('inventory_edit', product_id=prod.id) }}" class="btn btn-sm btn-light">Ver</a>
+                                </p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center">No hay productos con stock bajo</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

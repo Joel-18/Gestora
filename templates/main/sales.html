@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Ventas - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header">
+            <h2><i class="fas fa-shopping-cart me-2"></i>Historial de Ventas</h2>
+            <div class="float-right">
+                <a href="{{ url_for('sales_create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    Nueva Venta
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Historial de Ventas</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unit.</th>
+                                <th>Total</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales.items %}
+                            <tr>
+                                <td>{{ sale.id }}</td>
+                                <td>{{ sale.product.name if sale.product else 'N/A' }}</td>
+                                <td>{{ sale.quantity }}</td>
+                                <td>${{ sale.product.price if sale.product else 0.00 }}</td>
+                                <td>${{ sale.total_price if sale.total_price else 0.00 }}</td>
+                                <td>{{ sale.date_sold.strftime('%d/%m/%Y') if sale.date_sold else '--' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No hay registros de venta</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Resumen</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <h6>Total de Ventas</h6>
+                        <h3>{{ sales.items|length if sales.items else 0 }}</h3>
+                    </div>
+                    <div class="col-6">
+                        <h6>Monto Total</h6>
+                        {% set total = namespace(v=0) %}
+                        {% for s in sales.items %}{% set total.v = total.v + (s.total_price or 0) %}{% endfor %}
+                        <h3>${{ "%.2f"|format(total.v) }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

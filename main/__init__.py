@@ -1,0 +1,1 @@
+from erp_demo.main_routes import main_bp

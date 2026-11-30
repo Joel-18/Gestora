@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Usuario - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 p-md-5">
+            <h3 class="card-title mb-4 text-center">
+                <i class="fas fa-user-plus me-2"></i>
+                Nuevo Usuario
+            </h3>
+
+            <form method="POST" action="{{ url_for('users_create') }}">
+                <div class="mb-3">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user me-2"></i>
+                        Nombre de usuario *
+                    </label>
+                    <input type="text" id="username" name="username" class="form-control" required maxlength="50">
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope me-2"></i>
+                        Correo Electrónico *
+                    </label>
+                    <input type="email" id="email" name="email" class="form-control" required maxlength="100">
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock me-2"></i>
+                        Contraseña *
+                    </label>
+                    <input type="password" id="password" name="password" class="form-control" required minlength="4">
+                </div>
+
+                <div class="mb-3">
+                    <label for="role" class="form-label">
+                        <i class="fas fa-user-tag me-2"></i>
+                        Rol *
+                    </label>
+                    <select id="role" name="role" class="form-select" required>
+                        {% for r in valid_roles %}
+                        <option value="{{ r }}" {% if r == 'usuario' %}selected{% endif %}>{{ r | capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-primary-custom">
+                        <i class="fas fa-save me-2"></i>
+                        Guardar Usuario
+                    </button>
+                    <a href="{{ url_for('users_list') }}" class="btn btn-secondary btn-primary-custom ms-2">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

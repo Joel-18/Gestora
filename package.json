@@ -1,0 +1,24 @@
+{
+  "name": "erp-sistema",
+  "version": "1.0.0",
+  "description": "Sistema de Gestión Empresarial - ERP con Flask",
+  "main": "run_dev.py",
+  "scripts": {
+    "start": "python run_dev.py",
+    "dev": "python run_dev.py",
+    "install": "python -m pip install -r requirements.txt",
+    "test": "echo 'No tests configured yet'",
+    "lint": "echo 'No lint configured yet'",
+    "build": "echo 'Build step - could minify CSS/JS'",
+    "css": "echo 'CSS processing - use Bootstrap CDN'",
+    "js": "echo 'JS processing - use Bootstrap CDN'"
+  },
+  "keywords": [
+    "erp",
+    "flask",
+    "python",
+    "management"
+  ],
+  "author": "ERP Sistema",
+  "license": "MIT"
+}

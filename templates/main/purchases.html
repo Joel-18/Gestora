@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Compras - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header">
+            <h2><i class="fas fa-shopping-basket me-2"></i>Historial de Compras</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Historial de Compras</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Proveedor</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Total</th>
+                                <th>Fecha</th>
+                                <th>Stock Actual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for purchase in purchases.items %}
+                            <tr>
+                                <td>{{ purchase.id }}</td>
+                                <td>{{ purchase.supplier.name }}</td>
+                                <td>{{ purchase.product.name }}</td>
+                                <td>{{ purchase.quantity }}</td>
+                                <td>${{ "%.2f"|format(purchase.total_price) }}</td>
+                                <td>{{ purchase.date_purchased.strftime('%d/%m/%Y') if purchase.date_purchased else 'N/A' }}</td>
+                                <td>
+                                    {% if purchase.product.quantity >= purchase.product.min_stock %}
+                                        <span class="badge bg-success">{{ purchase.product.quantity }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ purchase.product.quantity }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">No hay registros de compra</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Resumen de Compras</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <h6>Total de Compras</h6>
+                        <h3>{{ purchases.items|length if purchases.items else 0 }}</h3>
+                    </div>
+                    <div class="col-6">
+                        <h6>Monto Total Invertido</h6>
+                        {% set total = namespace(v=0) %}
+                        {% for p in purchases.items %}{% set total.v = total.v + (p.total_price or 0) %}{% endfor %}
+                        <h3>${{ "%.2f"|format(total.v) }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

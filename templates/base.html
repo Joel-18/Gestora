@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema ERP - Gestión Empresarial</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Aplica el tema antes de pintar la página para evitar el destello del tema incorrecto. -->
+    <script>
+        (function () {
+            const normalizeTheme = (value) => {
+                if (value === 'dark' || value === 'dark-mode') return 'dark';
+                if (value === 'light' || value === 'light-mode') return 'light';
+                return null;
+            };
+
+            try {
+                const savedTheme = normalizeTheme(localStorage.getItem('erpThemeMode'))
+                    || normalizeTheme(localStorage.getItem('erp-theme'));
+                const systemPrefersDark = window.matchMedia
+                    && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+                document.documentElement.classList.add(theme + '-mode');
+                document.documentElement.style.colorScheme = theme;
+            } catch (error) {
+                document.documentElement.classList.add('light-mode');
+            }
+        })();
+    </script>
+    
+    <style>
+        /* ===== COLORES PROFESIONALES DEFINIDOS EXPLÍCITAMENTE ===== */
+        /* Modo CLARO - colores duros, sin variables */
+        .light-mode .sidebar { background: #1e2d3b; color: #fff; }
+        .light-mode .topbar { background: #ffffff; color: #1e2d3b; border-bottom: 1px solid #c4c8cc; }
+        .light-mode .main-content { background: #f5f6fa; color: #1e2d3b; }
+        .light-mode .card { background: #ffffff; border: 1px solid #e4e7eb; }
+        .light-mode .table thead th { background: #f5f6fa; color: #1e2d3b; border-color: #e4e7eb; }
+        .light-mode .form-control { background: #ffffff; border: 1px solid #e4e7eb; color: #1e2d3b; }
+        .light-mode .form-label { color: #1e2d3b; }
+        .light-mode .btn-primary { background: #2c3e50; border-color: #2c3e50; color: #fff; }
+        .light-mode .btn-secondary { background: #6c757d; border-color: #6c757d; color: #fff; }
+        .light-mode .nav-link { color: rgba(255,255,255,0.8); }
+        .light-mode .nav-link:hover { background: #253546; color: #fff; }
+        .light-mode .role-badge { background: #2c3e50; color: #fff; }
+        
+        /* Modo OSCURO - también colores duros, sin dependencias */
+        .dark-mode .sidebar { background: #16213e; color: #fff; }
+        .dark-mode .topbar { background: #16213e; color: #f0f0f0; border-bottom: 1px solid #0f1a30; }
+        .dark-mode .main-content { background: #0d1117; color: #f0f0f0; }
+        .dark-mode .card { background: #16213e; border: 1px solid #0d1117; }
+        .dark-mode .table thead th { background: #0d1117; color: #f0f0f0; border-color: #0d1117; }
+        .dark-mode .form-control { background: #0d1117; border: 1px solid #0f1a30; color: #f0f0f0; }
+        .dark-mode .form-label { color: #f0f0f0; }
+        .dark-mode .btn-primary { background: #0f3460; border-color: #0f3460; color: #fff; }
+        .dark-mode .btn-secondary { background: #5a6c7d; border-color: #5a6c7d; color: #fff; }
+        .dark-mode .nav-link { color: rgba(255,255,255,0.7); }
+        .dark-mode .nav-link:hover { background: #0f2537; color: #fff; }
+        .dark-mode .role-badge { background: #0f3460; color: #fff; }
+        
+        /* ===== ENSAMBLE DE ELEMENTOS ===== */
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        .sidebar { 
+            min-height: 100vh; 
+            padding: 20px 10px; 
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        .sidebar .sidebar-header {
+            text-align: center;
+            padding: 15px 0;
+            margin: 0 0 20px 0;
+            border-bottom: 1px solid currentColor;
+        }
+        
+        .sidebar .logo {
+            width: 40px;
+            height: 40px;
+            background: #2c3e50;
+            border-radius: 6px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sidebar .logo i {
+            color: #e8c14a;
+            font-size: 18px;
+        }
+        
+        .sidebar .sidebar-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 5px 0 0 0;
+            color: inherit;
+        }
+        
+        .sidebar .sidebar-header small {
+            font-size: 11px;
+            opacity: 0.6;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .sidebar .nav-link {
+            padding: 10px 12px;
+            margin: 3px 0;
+            border-radius: 5px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.8) !important;
+            background: transparent;
+            border: none;
+            width: 100%;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: #253546;
+            color: #fff !important;
+        }
+        
+        .topbar {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e4e7eb;
+            margin: 0 0 20px 0;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+        
+        .topbar .app-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .topbar .username {
+            font-weight: 500;
+            margin-right: 10px;
+        }
+        
+        .topbar .role-badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            margin-left: 10px;
+        }
+        
+        .main-content { padding: 20px; }
+        
+        .card {
+            border: none;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+        }
+        
+        .card-header {
+            background: inherit;
+            border-bottom: 1px solid #e4e7eb;
+            color: inherit;
+            padding: 12px 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .card-body { padding: 15px; }
+        
+        .table { width: 100%; margin-bottom: 1rem; }
+        
+        .table thead th {
+            background: inherit;
+            border-bottom: 2px solid #e4e7eb;
+            color: inherit;
+            font-size: 11px;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .table td, .table th {
+            border: 1px solid #e4e7eb;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        
+        .table tbody tr { background: inherit; }
+        .table tbody tr:nth-of-type(odd) { background: inherit; }
+        .table tbody tr:hover { background: inherit; }
+        
+        .form-control {
+            border: 1px solid #e4e7eb;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 13px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #2c3e50;
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.15);
+        }
+        
+        .form-label {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .btn {
+            border-radius: 5px;
+            font-size: 13px;
+            padding: 6px 12px;
+            font-weight: 500;
+        }
+        
+        .btn-primary { background: #2c3e50; border-color: #2c3e50; color: #fff; }
+        .btn-primary:hover { background: #34495e; border-color: #34495e; }
+        
+        .btn-secondary { background: #6c757d; border-color: #6c757d; color: #fff; }
+        .btn-secondary:hover { background: #5a6a76; }
+        
+        .btn-success { background: #27ae60; border-color: #27ae60; color: #fff; }
+        .btn-info { background: #3498db; border-color: #3498db; color: #fff; }
+        .btn-warning { background: #f39c12; border-color: #f39c12; color: #2c3e50; }
+        .btn-danger { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+        .btn-light { background: #f5f6fa; border-color: #f5f6fa; color: #1e2d3b; }
+        .btn-light:hover { background: #e0e3e8; }
+        .btn-outline { border: 1px solid #6c757d; color: #6c757d; background: transparent; }
+        
+        .alert { border: none; border-radius: 5px; padding: 10px 15px; margin-bottom: 10px; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #eac1ca; }
+        .alert-warning { background: #fff3cd; color: #856404; border: 1px solid #ffe8aa; }
+        .alert-info { background: #d6d8f7; color: #1e2d3b; border: 1px solid #a5b7c9; }
+        
+        .nav-link.active { color: #fff !important; }
+        
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .sidebar-header h2 { display: none; }
+            .sidebar .sidebar-header small { display: none; }
+            .sidebar .nav-link span:not(.fa) { display: none; }
+        }
+
+        /* ===== PALETA Y COMPONENTES COHERENTES EN AMBOS TEMAS ===== */
+        :root {
+            color-scheme: light;
+            --page-bg: #f3f6fa;
+            --surface: #ffffff;
+            --surface-2: #edf2f7;
+            --surface-hover: #e8f0f5;
+            --text: #172536;
+            --text-muted: #64758a;
+            --border: #d9e2eb;
+            --primary: #176b87;
+            --primary-hover: #12566e;
+            --sidebar-bg: #142638;
+            --sidebar-hover: #22394d;
+            --sidebar-active: #25465e;
+            --focus-ring: rgba(23, 107, 135, 0.2);
+            --shadow-soft: 0 8px 24px rgba(18, 38, 58, 0.07);
+        }
+
+        :root.dark-mode {
+            color-scheme: dark;
+            --page-bg: #0b121b;
+            --surface: #121e2b;
+            --surface-2: #192839;
+            --surface-hover: #203449;
+            --text: #e8eef5;
+            --text-muted: #a0afbf;
+            --border: #2a3b4e;
+            --primary: #2383a3;
+            --primary-hover: #2c96b8;
+            --sidebar-bg: #081522;
+            --sidebar-hover: #172a3c;
+            --sidebar-active: #1b3a51;
+            --focus-ring: rgba(50, 166, 202, 0.25);
+            --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        html,
+        body { min-height: 100%; }
+
+        body {
+            min-height: 100vh;
+            padding-left: 248px;
+            background: var(--page-bg);
+            color: var(--text);
+            --bs-body-bg: var(--page-bg);
+            --bs-body-color: var(--text);
+            --bs-secondary-color: var(--text-muted);
+            --bs-border-color: var(--border);
+            --bs-tertiary-bg: var(--surface-2);
+            --bs-emphasis-color: var(--text);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1030;
+            width: 248px;
+            overflow-y: auto;
+            background: var(--sidebar-bg);
+            color: #f5f8fb;
+            box-shadow: 6px 0 24px rgba(12, 27, 42, 0.12);
+        }
+
+        .sidebar .sidebar-header { border-color: rgba(255, 255, 255, 0.14); }
+        .sidebar .logo { background: var(--sidebar-hover); }
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            min-height: 42px;
+            color: rgba(245, 248, 251, 0.8) !important;
+            text-decoration: none;
+        }
+        .sidebar .nav-link:hover { background: var(--sidebar-hover); color: #fff !important; }
+        .sidebar .nav-link.active { background: var(--sidebar-active); color: #fff !important; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 68px;
+            padding: 12px 24px;
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+            box-shadow: 0 3px 14px rgba(16, 34, 52, 0.04);
+        }
+
+        .topbar .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .topbar .username { margin: 0; color: var(--text); }
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            background: var(--surface-2);
+            color: var(--text-muted);
+        }
+        .main-content { min-height: calc(100vh - 68px); padding: 24px; background: var(--page-bg); color: var(--text); }
+
+        html.light-mode .card,
+        html.dark-mode .card {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow-soft);
+        }
+        .card-header { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+        .card-title, h1, h2, h3, h4, h5, h6 { color: var(--text); }
+
+        .table {
+            --bs-table-bg: var(--surface);
+            --bs-table-color: var(--text);
+            --bs-table-border-color: var(--border);
+            --bs-table-striped-bg: var(--surface-2);
+            --bs-table-striped-color: var(--text);
+            --bs-table-hover-bg: var(--surface-hover);
+            --bs-table-hover-color: var(--text);
+            border-color: var(--border);
+        }
+        .table thead th { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+        .table td, .table th { border-color: var(--border); }
+        .table tbody tr, .table tbody tr:nth-of-type(odd) { background: var(--surface); color: var(--text); }
+        .table tbody tr:hover { background: var(--surface-hover); }
+
+        .form-control,
+        .form-select {
+            background-color: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .form-control::placeholder { color: var(--text-muted); opacity: 0.8; }
+        .form-label, .form-check-label { color: var(--text); }
+        .form-control:focus, .form-select:focus {
+            background-color: var(--surface);
+            color: var(--text);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+        .form-control:disabled, .form-select:disabled { background-color: var(--surface-2); color: var(--text-muted); }
+        .form-check-input { background-color: var(--surface); border-color: var(--border); }
+        .form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+        .dark-mode .form-select {
+            --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e8eef5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        html.light-mode .btn-primary,
+        html.dark-mode .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        html.light-mode .btn-primary:hover,
+        html.dark-mode .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+        .btn-light { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+        .btn-light:hover { background: var(--surface-hover); border-color: var(--border); color: var(--text); }
+        .btn-outline { border-color: var(--border); color: var(--text-muted); }
+        .dark-mode .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        .dark-mode .text-dark { color: var(--text) !important; }
+        .dark-mode .bg-white, .dark-mode .bg-light { background-color: var(--surface-2) !important; color: var(--text) !important; }
+        .dark-mode .border { border-color: var(--border) !important; }
+        hr { border-color: var(--border); opacity: 1; }
+
+        #themeBtn { min-width: 38px; min-height: 36px; }
+        #themeBtn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+        @media (max-width: 768px) {
+            body { padding-left: 64px; }
+            .sidebar { width: 64px; padding: 12px 6px; }
+            .sidebar .sidebar-header { padding: 10px 0; margin-bottom: 12px; }
+            .sidebar .logo { width: 38px; height: 38px; }
+            .sidebar .nav-link { justify-content: center; padding: 10px 4px; }
+            .sidebar .nav-link .me-3 { margin-right: 0 !important; }
+            .topbar { min-height: 60px; padding: 10px 14px; }
+            .topbar .username { display: none; }
+            .topbar .role-badge { margin: 0; }
+            .main-content { min-height: calc(100vh - 60px); padding: 16px 12px; }
+        }
+
+        @media (max-width: 420px) {
+            body { padding-left: 56px; }
+            .sidebar { width: 56px; padding-inline: 4px; }
+            .topbar { gap: 8px; padding-inline: 10px; }
+            .topbar .app-title { font-size: 12px; }
+            .topbar .topbar-right { gap: 6px; }
+            .role-badge { font-size: 10px; }
+            .main-content { padding: 12px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR - modo claro u oscuro dependiendo de la clase en body -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo"><i class="fas fa-building"></i></div>
+            <h2>ERP Sistema</h2>
+            <small>Versión 2.0</small>
+        </div>
+        <nav>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a href="{{ url_for('dashboard') }}" class="nav-link{% if request.endpoint == 'dashboard' %} active{% endif %}"{% if request.endpoint == 'dashboard' %} aria-current="page"{% endif %}><i class="fas fa-tachometer-alt me-3"></i><span>Panel</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('users_list') }}" class="nav-link{% if request.endpoint in ['users_list', 'users_create', 'users_edit'] %} active{% endif %}"><i class="fas fa-users me-3"></i><span>Usuarios</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('inventory') }}" class="nav-link{% if request.endpoint in ['inventory', 'inventory_create', 'inventory_edit', 'inventory_low_stock'] %} active{% endif %}"><i class="fas fa-box me-3"></i><span>Inventario</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('sales') }}" class="nav-link{% if request.endpoint in ['sales', 'sales_create', 'sales_detail', 'sales_edit'] %} active{% endif %}"><i class="fas fa-shopping-cart me-3"></i><span>Ventas</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('clients') }}" class="nav-link{% if request.endpoint in ['clients', 'clients_create', 'clients_detail', 'clients_edit'] %} active{% endif %}"><i class="fas fa-user-friends me-3"></i><span>Clientes</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('suppliers') }}" class="nav-link{% if request.endpoint in ['suppliers', 'suppliers_create', 'suppliers_detail', 'suppliers_edit'] %} active{% endif %}"><i class="fas fa-truck me-3"></i><span>Proveedores</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('purchases') }}" class="nav-link{% if request.endpoint in ['purchases', 'purchases_create', 'purchases_detail'] %} active{% endif %}"><i class="fas fa-dolly me-3"></i><span>Compras</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('finance') }}" class="nav-link{% if request.endpoint in ['finance', 'finance_create', 'finance_edit'] %} active{% endif %}"><i class="fas fa-chart-line me-3"></i><span>Finanzas</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('reports') }}" class="nav-link{% if request.endpoint in ['reports', 'reports_export'] %} active{% endif %}"><i class="fas fa-chart-bar me-3"></i><span>Reportes</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('profile') }}" class="nav-link{% if request.endpoint in ['profile', 'profile_update'] %} active{% endif %}"><i class="fas fa-user me-3"></i><span>Mi perfil</span></a></li>
+                <li class="nav-item"><a href="{{ url_for('settings') }}" class="nav-link{% if request.endpoint in ['settings', 'settings_save'] %} active{% endif %}"><i class="fas fa-cog me-3"></i><span>Configuración</span></a></li>
+            </ul>
+        </nav>
+    </div>
+    
+    <!-- TOPCAR -->
+    <div class="topbar" id="topbar">
+        <div class="app-title">ERP Gestión Empresarial</div>
+        <div class="topbar-right">
+            <span class="username" id="userDisplay">Usuario</span>
+            <span class="role-badge" id="roleBadge">Usuario</span>
+            <button class="btn btn-light btn-sm" type="button" onclick="toggleTheme()" title="Cambiar a modo oscuro" aria-label="Cambiar a modo oscuro" aria-pressed="false" id="themeBtn"><i class="fas fa-moon" id="themeIcon" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    
+    <!-- MAIN CONTENT -->
+    <div class="main-content" role="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="row mb-3">
+                {% for category, message in messages %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="alert alert-{{ 'info' if category == 'info' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <!-- El selector de Configuración y el botón de la barra usan una sola preferencia. -->
+    <script>
+        function updateThemeControls(theme) {
+            const dark = theme === 'dark';
+            const button = document.getElementById('themeBtn');
+            const icon = document.getElementById('themeIcon');
+            const selector = document.getElementById('themeSelect');
+            const nextMode = dark ? 'claro' : 'oscuro';
+
+            if (icon) icon.className = dark ? 'fas fa-sun' : 'fas fa-moon';
+            if (button) {
+                button.title = 'Cambiar a modo ' + nextMode;
+                button.setAttribute('aria-label', 'Cambiar a modo ' + nextMode);
+                button.setAttribute('aria-pressed', String(dark));
+            }
+            if (selector) selector.value = theme;
+        }
+
+        function applyThemeChoice(value) {
+            const theme = value === 'dark' ? 'dark' : 'light';
+            const html = document.documentElement;
+            html.classList.remove('light-mode', 'dark-mode');
+            html.classList.add(theme + '-mode');
+            html.style.colorScheme = theme;
+            try {
+                localStorage.setItem('erpThemeMode', theme);
+                localStorage.removeItem('erp-theme');
+            } catch (error) {
+                // El tema sigue aplicándose aunque el navegador bloquee el almacenamiento.
+            }
+            updateThemeControls(theme);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark-mode');
+            applyThemeChoice(isDark ? 'light' : 'dark');
+        }
+
+        updateThemeControls(document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light');
+    </script>
+
+    {% block scripts %}{% endblock %}
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

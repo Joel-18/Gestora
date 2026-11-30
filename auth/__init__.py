@@ -1,0 +1,1 @@
+from erp_demo.auth_routes import auth_bp

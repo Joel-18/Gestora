@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes y Estadísticas - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header">
+            <h2><i class="fas fa-chart-bar me-2"></i>Reportes y Estadísticas</h2>
+            <a href="{{ url_for('reports_export') }}" class="btn btn-primary btn-primary-custom">
+                <i class="fas fa-download me-2"></i>
+                Exportar Reporte
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas Resumen -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Estadísticas Generales</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-3">
+                        <h6>Total de Ventas</h6>
+                        <h3>{{ total_ventas }}</h3>
+                    </div>
+                    <div class="col-3">
+                        <h6>Total de Clientes</h6>
+                        <h3>{{ total_clientes }}</h3>
+                    </div>
+                    <div class="col-3">
+                        <h6>Total de Proveedores</h6>
+                        <h3>{{ total_proveedores }}</h3>
+                    </div>
+                    <div class="col-3">
+                        <h6>Total de Productos</h6>
+                        <h3>{{ total_productos }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ventas Mensuales -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Ventas Mensuales (Últimos 6 Meses)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <canvas id="salesChart" height="100"></canvas>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <p class="text-muted">Los datos se muestran gráficamente arriba.</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted">Periodo: Últimos 6 meses</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productos con Stock Bajo -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Productos con Stock Crítico</h5>
+            </div>
+            <div class="card-body">
+                {% if productos_bajo_stock %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock Actual</th>
+                                <th>Mínimo Requerido</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for producto in productos_bajo_stock %}
+                            <tr>
+                                <td>{{ producto.name }}</td>
+                                <td>{{ producto.quantity }}</td>
+                                <td>{{ producto.min_stock }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-success">¡No hay productos con stock bajo!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Productos Más Vendidos -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Top 5 Productos Más Vendidos</h5>
+            </div>
+            <div class="card-body">
+                {% if top_productos %}
+                <ol class="list-group">
+                    {% for nombre, total_vendido in top_productos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ nombre }}</span>
+                        <span>{{ total_vendido }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="text-muted">No hay datos de ventas suficientes.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        var canvas = document.getElementById('salesChart');
+        if (!canvas || typeof Chart === 'undefined') { return; }
+        var labels = {{ chart_labels | tojson }};
+        var values = {{ chart_values | tojson }};
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Ventas ($)',
+                    data: values,
+                    backgroundColor: 'rgba(13, 110, 253, 0.6)',
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                return '$' + Number(ctx.parsed.y).toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: function (v) { return '$' + v; } }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+{% endblock %}

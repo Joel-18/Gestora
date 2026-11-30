@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Productos con Stock Bajo - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 p-md-5">
+            <h3 class="card-title mb-4 text-center">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Productos con Stock Bajo
+            </h3>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set low_stock_products = Product.query.filter(Product.quantity <= Product.min_stock).all() %}
+                        {% if low_stock_products %}
+                            {% for prod in low_stock_products %}
+                            <tr>
+                                <td>{{ prod.id }}</td>
+                                <td>{{ prod.name }}</td>
+                                <td><span class="badge bg-danger">{{ prod.quantity }}</span></td>
+                                <td><span class="badge bg-warning">{{ prod.min_stock }}</span></td>
+                                <td>${{ prod.price }}</td>
+                                <td>
+                                    <a href="{{ url_for('inventory_edit', product_id=prod.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No hay productos con stock bajo</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('inventory') }}" class="btn btn-primary btn-primary-custom">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Volver al Inventario
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

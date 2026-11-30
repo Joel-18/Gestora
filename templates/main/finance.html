@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Finanzas - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header">
+            <h2><i class="fas fa-dollar-sign me-2"></i>Finanzas</h2>
+            <a href="{{ url_for('finance_create') }}" class="btn btn-primary btn-primary-custom">
+                <i class="fas fa-plus me-2"></i>
+                Nueva Transacción
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen General -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Resumen Financiero</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-4">
+                        <h6>Ingresos registrados</h6>
+                        <h3 class="text-success">${{ "%.2f"|format(total_ingresos) }}</h3>
+                    </div>
+                    <div class="col-4">
+                        <h6>Gastos registrados</h6>
+                        <h3 class="text-danger">${{ "%.2f"|format(total_gastos) }}</h3>
+                    </div>
+                    <div class="col-4">
+                        <h6>Ganancia Neta</h6>
+                        <h3 class="text-{{ 'success' if ganancia_neta >= 0 else 'danger' }}">{{ "%.2f"|format(ganancia_neta) }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transacciones Registradas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Transacciones Registradas</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th>Categoría</th>
+                                <th>Monto</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in transacciones %}
+                            <tr>
+                                <td>{{ t.date_created.strftime('%d/%m/%Y') if t.date_created else '--' }}</td>
+                                <td>
+                                    {% if t.tipo == 'ingreso' %}
+                                    <span class="badge bg-success">Ingreso</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Gasto</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ t.descripcion }}</td>
+                                <td>{{ t.categoria | capitalize }}</td>
+                                <td class="{{ 'text-success' if t.tipo == 'ingreso' else 'text-danger' }}">
+                                    {{ '+' if t.tipo == 'ingreso' else '-' }}${{ "%.2f"|format(t.monto) }}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('finance_edit', transac_id=t.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('finance_delete', transac_id=t.id) }}" style="display:inline" onsubmit="return confirm('¿Eliminar esta transacción?')">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No hay transacciones registradas</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ingresos por Producto -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Ventas por Producto</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Total Vendido</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nombre, total in ventas_producto %}
+                            <tr>
+                                <td>{{ nombre }}</td>
+                                <td>${{ "%.2f"|format(total) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center">No hay datos de ventas</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Compras por Proveedor -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Compras por Proveedor</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Proveedor</th>
+                                <th>Total Compras</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nombre, total in compras_proveedor %}
+                            <tr>
+                                <td>{{ nombre }}</td>
+                                <td>${{ "%.2f"|format(total) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center">No hay datos de compras</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario de Nueva Transacción -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Registrar Nueva Transacción</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('finance_create') }}">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label>Tipo</label>
+                                <select name="tipo" class="form-control">
+                                    <option value="ingreso" {% if tipo == 'ingreso' %}selected{% endif %}>Ingreso</option>
+                                    <option value="gasto" {% if tipo == 'gasto' %}selected{% endif %}>Gasto</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select name="categoria" class="form-control">
+                                    <option value="general">General</option>
+                                    <option value="ventas">Ventas</option>
+                                    <option value="operaciones">Operaciones</option>
+                                    <option value="administracion">Administración</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label>Descripción</label>
+                                <input type="text" name="descripcion" class="form-control" placeholder="Ej: Venta de producto X" required>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label>Monto</label>
+                                <input type="number" name="monto" class="form-control" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-primary-custom w-100">Registrar Transacción</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

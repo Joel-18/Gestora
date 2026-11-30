@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Venta - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 p-md-5">
+            <h3 class="card-title mb-4 text-center">
+                <i class="fas fa-shopping-cart me-2"></i>
+                Registrar Nueva Venta
+            </h3>
+            
+            <form method="POST" action="{{ url_for('sales_create') }}">
+                <div class="mb-3">
+                    <label for="product_id" class="form-label">
+                        <i class="fas fa-box me-2"></i>
+                        Seleccionar Producto *
+                    </label>
+                    <select id="product_id" name="product_id" class="form-select" required>
+                        <option value="">-- Seleccione un producto --</option>
+                        {% for product in products %}
+                        <option value="{{ product.id }}" {% if product.id == request.args.get('product', '')|string %}selected{% endif %}>
+                            {{ product.name }} - Stock: {{ product.quantity }} - ${{ product.price }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">
+                        <i class="fas fa-box-open me-2"></i>
+                        Cantidad *
+                    </label>
+                    <input type="number" id="quantity" name="quantity" class="form-control" min="1" value="1" required>
+                    <small class="text-muted">Stock disponible: {{ (products[0] if products else {}).quantity if products else 0 }}</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="price" class="form-label">
+                        <i class="fas fa-dollar-sign me-2"></i>
+                        Precio Unitario
+                    </label>
+                    <input type="number" id="price" name="price" class="form-control" step="0.01" value="{{ (products[0] if products else {}).price if products else 0 }}" readonly>
+                    <input type="hidden" name="total_price" id="total_price">
+                </div>
+                
+                <div class="mb-3">
+                    <label></label>
+                    <p class="text-warning small">
+                        Al registrar esta venta, el stock del producto se reducirá automáticamente.
+                    </p>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-primary-custom">
+                        <i class="fas fa-save me-2"></i>
+                        Registrar Venta
+                    </button>
+                    <a href="{{ url_for('inventory') }}" class="btn btn-secondary btn-primary-custom ms-2">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Volver Inventario
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

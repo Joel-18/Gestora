@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyw
+*.env
+
+# Flask/SQLite
+instance/
+*.db
+*.sqlite3
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# Windows
+Thumbs.db
+*.tmp
+
+# Demo data files (optional)
+seed_demo_data.py

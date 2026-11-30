@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Compra #{{ purchase.id }} - ERP Sistemas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 p-md-5">
+            <h3 class="card-title mb-4 text-center">
+                <i class="fas fa-receipt me-2"></i>
+                Detalle de Compra #{{ purchase.id }}
+            </h3>
+            
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Información de la Compra</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <strong>Proveedor:</strong> {{ purchase.supplier.name }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Producto:</strong> {{ purchase.product.name }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Cantidad:</strong> {{ purchase.quantity }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Precio Total:</strong> ${{ "%.2f"|format(purchase.total_price) }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Fecha:</strong> {{ purchase.date_purchased.strftime('%d/%m/%Y %H:%M') if purchase.date_purchased else 'N/A' }}
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Actualización de Inventario</h5>
+                        <p class="text-muted small">
+                            El stock del producto {{ purchase.product.name }} se incrementó en {{ purchase.quantity }} unidades.
+                        </p>
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <strong>Stock Anterior:</strong> {{ purchase.product.quantity - purchase.quantity }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Stock Actual:</strong> {{ purchase.product.quantity }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Stock Mínimo:</strong> {{ purchase.product.min_stock }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="{{ url_for('purchases') }}" class="btn btn-primary btn-primary-custom">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Volver al Historial
+                </a>
+                <a href="{{ url_for('inventory') }}" class="btn btn-secondary btn-primary-custom ms-2">
+                    <i class="fas fa-box me-2"></i>
+                    Inventario
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
